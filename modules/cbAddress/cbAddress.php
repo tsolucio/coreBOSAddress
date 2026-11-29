@@ -1,19 +1,13 @@
 <?php
-/*+**********************************************************************************
- * The contents of this file are subject to the vtiger CRM Public License Version 1.0
- * ("License"); You may not use this file except in compliance with the License
- * The Original Code is:  vtiger CRM Open Source
- * The Initial Developer of the Original Code is vtiger.
- * Portions created by vtiger are Copyright (C) vtiger.
- * All Rights Reserved.
+/**
+ * This file is part of the Evolutivo Framework.
+ *
+ * For the full copyright and license information, view the LICENSE file that was distributed with this source code.
  ************************************************************************************/
 require_once 'data/CRMEntity.php';
 require_once 'data/Tracker.php';
 
 class cbAddress extends CRMEntity {
-	public $db;
-	public $log;
-
 	public $table_name = 'vtiger_cbaddress';
 	public $table_index= 'cbaddressid';
 	public $column_fields = array();
@@ -41,7 +35,8 @@ class cbAddress extends CRMEntity {
 	public $tab_name_index = array(
 		'vtiger_crmentity' => 'crmid',
 		'vtiger_cbaddress'   => 'cbaddressid',
-		'vtiger_cbaddresscf' => 'cbaddressid');
+		'vtiger_cbaddresscf' => 'cbaddressid',
+	);
 
 	/**
 	 * Mandatory for Listing (Related listview)
@@ -124,7 +119,7 @@ class cbAddress extends CRMEntity {
 
 	function getvtlib_open_popup_window_function($fieldname,$basemodule) {
 		if (($fieldname=='linktoaddressbilling' || $fieldname=='linktoaddressshipping')
-		 and ($basemodule=='Invoice' or $basemodule=='Contacts' or $basemodule=='Accounts' or $basemodule=='Quotes' or $basemodule=='PurchaseOrder' or $basemodule=='SalesOrder')) {
+		 && ($basemodule=='Invoice' || $basemodule=='Contacts' || $basemodule=='Accounts' || $basemodule=='Quotes' || $basemodule=='PurchaseOrder' || $basemodule=='SalesOrder')) {
 			return 'cbAddressOpenCapture';
 		} else {
 			return 'vtlib_open_popup_window';
@@ -141,14 +136,14 @@ class cbAddress extends CRMEntity {
 	 * Return query to use based on given modulename, fieldname
 	 * Useful to handle specific case handling for Popup
 	 */
-	function getQueryByModuleField($module, $fieldname, $srcrecord, $query='') {
+	public function getQueryByModuleField($module, $fieldname, $srcrecord, $query='') {
 		// $srcrecord could be empty
 		global $adb,$log;
 		$query_relation = ' INNER JOIN vtiger_crmentityrel ON (vtiger_crmentityrel.relcrmid = vtiger_crmentity.crmid OR vtiger_crmentityrel.crmid = vtiger_crmentity.crmid) ';
 		$wherepos = stripos($query, 'where'); // there is always a where
 		$query_body = substr($query, 0, $wherepos-1);
 		$query_cond = substr($query, $wherepos+5);
-		if($module == 'Invoice' || $module == 'Contacts' || $module == 'Quotes' || $module == 'SalesOrder') {
+		if ($module == 'Invoice' || $module == 'Contacts' || $module == 'Quotes' || $module == 'SalesOrder') {
 			$accountID = vtlib_purify($_REQUEST['acc_id']);
 			$contactID = vtlib_purify($_REQUEST['cont_id']);
 			/*$query = "SELECT vtiger_crmentity.*, vtiger_cbaddress.*, vtiger_cbaddresscf.* 
@@ -158,40 +153,40 @@ class cbAddress extends CRMEntity {
 			LEFT JOIN vtiger_users ON vtiger_users.id = vtiger_crmentity.smownerid 
 			LEFT JOIN vtiger_groups ON vtiger_groups.groupid = vtiger_crmentity.smownerid 
 			WHERE vtiger_cbaddress.cbaddressid > 0 AND vtiger_crmentity.deleted = 0" ORDER BY cbaddressno ASC ;*/
-			if(isset($_REQUEST['cont_id']) && $_REQUEST['cont_id'] !='' && $_REQUEST['acc_id'] =='') {
+			if (isset($_REQUEST['cont_id']) && $_REQUEST['cont_id'] != '' && $_REQUEST['acc_id'] =='') {
 				$query1 = $query_body . $query_relation . " WHERE (vtiger_crmentityrel.crmid = $contactID OR vtiger_crmentityrel.relcrmid = $contactID) and " . $query_cond;
 				return $query1;
-			}
-			elseif((isset($_REQUEST['acc_id']) && $_REQUEST['acc_id'] !='' && $_REQUEST['cont_id'] =='' )) {
+			} elseif (isset($_REQUEST['acc_id']) && $_REQUEST['acc_id'] != '' && $_REQUEST['cont_id'] =='') {
 				$query1 = $query_body . $query_relation . " WHERE (vtiger_crmentityrel.crmid = $accountID OR vtiger_crmentityrel.relcrmid = $accountID) and " . $query_cond;
 				return $query1;
-			}
-			elseif(isset($_REQUEST['acc_id']) && $_REQUEST['acc_id'] !='' && isset($_REQUEST['cont_id']) && $_REQUEST['cont_id'] !=''){
+			} elseif (isset($_REQUEST['acc_id']) && $_REQUEST['acc_id'] != '' && isset($_REQUEST['cont_id']) && $_REQUEST['cont_id'] !='') {
 				$query1 = $query_body . $query_relation . " WHERE (vtiger_crmentityrel.crmid = $accountID OR vtiger_crmentityrel.relcrmid = $accountID or vtiger_crmentityrel.crmid = $contactID OR vtiger_crmentityrel.relcrmid = $contactID) and " . $query_cond;
 				$res = $adb->query($query1);
 				$number= $adb->num_rows($res);
-				if($number > 0){
-					 return $query1;
+				if ($number > 0) {
+					return $query1;
+				} else {
+					return $query;
 				}
-				else return $query;
+			} else {
+				return $query;
 			}
-			else return $query;
-		}
-		elseif($module == 'Accounts'){
+		} elseif ($module == 'Accounts') {
 			$accountID = vtlib_purify($_REQUEST['acc_id']);
-			if((isset($_REQUEST['acc_id']) && $_REQUEST['acc_id'] !='')){
+			if (isset($_REQUEST['acc_id']) && $_REQUEST['acc_id'] !='') {
 				$query1 = $query_body . $query_relation . " WHERE (vtiger_crmentityrel.crmid = $accountID OR vtiger_crmentityrel.relcrmid = $accountID) and " . $query_cond;;
 				return $query1;
+			} else {
+				return $query;
 			}
-			else return $query;
-		}
-		elseif($module == 'PurchaseOrder'){
+		} elseif ($module == 'PurchaseOrder'){
 			$contactID = vtlib_purify($_REQUEST['cont_id']);
-			if((isset($_REQUEST['cont_id']) && $_REQUEST['cont_id'] !='')){
+			if (isset($_REQUEST['cont_id']) && $_REQUEST['cont_id'] !='') {
 				$query1 = $query_body . $query_relation . " WHERE (vtiger_crmentityrel.crmid = $contactID OR vtiger_crmentityrel.relcrmid = $contactID) and " . $query_cond;;
 				return $query1;
+			} else {
+				return $query;
 			}
-			else return $query;
 		}
 		return $query;
 	}
@@ -199,8 +194,8 @@ class cbAddress extends CRMEntity {
 
 	/**
 	 * Invoked when special actions are performed on the module.
-	 * @param String Module name
-	 * @param String Event Type (module.postinstall, module.disabled, module.enabled, module.preuninstall)
+	 * @param string Module name
+	 * @param string Event Type (module.postinstall, module.disabled, module.enabled, module.preuninstall)
 	 */
 	public function vtlib_handler($modulename, $event_type) {
 		if ($event_type == 'module.postinstall') {
@@ -243,47 +238,19 @@ class cbAddress extends CRMEntity {
 					$field2->setRelatedModules(Array($modulename));
 				}
 			}
-			// TODO Handle post installation actions
+			// Handle post installation actions
 			$this->setModuleSeqNumber('configure', $modulename, 'cbad-', '0000001');
 		} elseif ($event_type == 'module.disabled') {
-			// TODO Handle actions when this module is disabled.
+			// Handle actions when this module is disabled.
 		} elseif ($event_type == 'module.enabled') {
-			// TODO Handle actions when this module is enabled.
+			// Handle actions when this module is enabled.
 		} elseif ($event_type == 'module.preuninstall') {
-			// TODO Handle actions when this module is about to be deleted.
+			// Handle actions when this module is about to be deleted.
 		} elseif ($event_type == 'module.preupdate') {
-			// TODO Handle actions before this module is updated.
+			// Handle actions before this module is updated.
 		} elseif ($event_type == 'module.postupdate') {
-			// TODO Handle actions after this module is updated.
+			// Handle actions after this module is updated.
 		}
 	}
-
-	/**
-	 * Handle saving related module information.
-	 * NOTE: This function has been added to CRMEntity (base class).
-	 * You can override the behavior by re-defining it here.
-	 */
-	// public function save_related_module($module, $crmid, $with_module, $with_crmid) { }
-
-	/**
-	 * Handle deleting related module information.
-	 * NOTE: This function has been added to CRMEntity (base class).
-	 * You can override the behavior by re-defining it here.
-	 */
-	//public function delete_related_module($module, $crmid, $with_module, $with_crmid) { }
-
-	/**
-	 * Handle getting related list information.
-	 * NOTE: This function has been added to CRMEntity (base class).
-	 * You can override the behavior by re-defining it here.
-	 */
-	//public function get_related_list($id, $cur_tab_id, $rel_tab_id, $actions=false) { }
-
-	/**
-	 * Handle getting dependents list information.
-	 * NOTE: This function has been added to CRMEntity (base class).
-	 * You can override the behavior by re-defining it here.
-	 */
-	//public function get_dependents_list($id, $cur_tab_id, $rel_tab_id, $actions=false) { }
 }
 ?>

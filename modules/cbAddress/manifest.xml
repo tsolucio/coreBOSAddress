@@ -63,17 +63,17 @@
 <generatedtype>1</generatedtype>
 <fieldlabel>Address Number</fieldlabel>
 <readonly>1</readonly>
-<presence>2</presence>
+<presence>0</presence>
 <defaultvalue></defaultvalue>
 <sequence>1</sequence>
 <maximumlength>255</maximumlength>
-<typeofdata>V~O</typeofdata>
+<typeofdata>V~M</typeofdata>
 <quickcreate>1</quickcreate>
 <quickcreatesequence></quickcreatesequence>
 <displaytype>1</displaytype>
 <info_type>BAS</info_type>
 <helpinfo><![CDATA[]]></helpinfo>
-<masseditable>1</masseditable>
+<masseditable>0</masseditable>
 <entityidentifier>
 <entityidfield>cbaddressid</entityidfield>
 <entityidcolumn>cbaddressid</entityidcolumn>
@@ -227,7 +227,7 @@
 <generatedtype>1</generatedtype>
 <fieldlabel>Assigned To</fieldlabel>
 <readonly>1</readonly>
-<presence>2</presence>
+<presence>0</presence>
 <defaultvalue></defaultvalue>
 <sequence>1</sequence>
 <maximumlength>100</maximumlength>
@@ -267,7 +267,7 @@
 <generatedtype>1</generatedtype>
 <fieldlabel>Created Time</fieldlabel>
 <readonly>1</readonly>
-<presence>2</presence>
+<presence>0</presence>
 <selected>0</selected>
 <sequence>3</sequence>
 <maximumlength>100</maximumlength>
@@ -287,7 +287,7 @@
 <generatedtype>1</generatedtype>
 <fieldlabel>Modified Time</fieldlabel>
 <readonly>1</readonly>
-<presence>2</presence>
+<presence>0</presence>
 <selected>0</selected>
 <sequence>4</sequence>
 <maximumlength>100</maximumlength>

@@ -1,9 +1,8 @@
-/*+**********************************************************************************
- * The contents of this file are subject to the vtiger CRM Public License Version 1.0
- * ("License"); You may not use this file except in compliance with the License
- * The Original Code is:  vtiger CRM Open Source
+/**
+ * This file is part of the Evolutivo Framework.
+ *
+ * For the full copyright and license information, view the LICENSE file that was distributed with this source code.
  ************************************************************************************/
-
 //function for the popup capture hook
 function cbAddressCapture(recordid, value, target_fieldname) {
 	vtlib_setvalue_from_popup(recordid, value, target_fieldname);
